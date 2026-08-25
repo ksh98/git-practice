@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Generated report workspaces (never commit user data)
+report_workspace/
+*.workspace/
+
+# OS
+.DS_Store
+Thumbs.db

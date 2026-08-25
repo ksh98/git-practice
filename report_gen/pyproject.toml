@@ -1,0 +1,43 @@
+[project]
+name = "report-gen"
+version = "1.0.0"
+description = "로컬 LLM 기반 연간 보고서 자동 생성 GUI 프로그램"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "PySide6>=6.6",
+    "openai>=1.30",
+    "python-pptx>=0.6.23",
+    "pdfplumber>=0.11",
+    "pypandoc>=1.13",
+    "pywin32>=306; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "reportlab>=4.0"]
+
+[project.scripts]
+report-gen = "report_gen.main:main"
+
+[tool.black]
+line-length = 90
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 90
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "D"]
+ignore = ["D203", "D213"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]           # tests don't require full docstrings
+"docs/*" = ["D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

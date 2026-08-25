@@ -1,0 +1,13 @@
+# 로컬 LLM 보고서 생성기 — 런타임 의존성
+# Pandoc은 시스템에 별도 설치가 필요합니다 (README 참고).
+
+PySide6>=6.6
+openai>=1.30
+python-pptx>=0.6.23
+pdfplumber>=0.11
+pypandoc>=1.13
+pywin32>=306; sys_platform == 'win32'
+
+# 테스트 실행용 (개발 의존성)
+pytest>=8.0
+reportlab>=4.0   # 테스트 픽스처(PDF) 프로그래matic 생성에 사용
