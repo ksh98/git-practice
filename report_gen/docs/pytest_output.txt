@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/user/git-practice/report_gen
+configfile: pyproject.toml
+plugins: anyio-4.14.2
+collected 34 items
+
+tests/test_integration.py ....                                           [ 11%]
+tests/test_llm_client.py ............                                    [ 47%]
+tests/test_mapping.py ....                                               [ 58%]
+tests/test_normalize.py ....                                             [ 70%]
+tests/test_parsers.py ....                                               [ 82%]
+tests/test_workspace.py ......                                           [100%]
+
+============================== 34 passed in 0.77s ==============================

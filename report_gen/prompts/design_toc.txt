@@ -1,0 +1,46 @@
+[TASK:design_toc]
+당신은 올해 최종 보고서의 목차(TOC)를 설계하는 도구입니다.
+작년 보고서 목차와 작년 매핑을 참고하여 문서 구조를 계승하되, 올해 발표 내용을
+반영하여 목차를 설계하십시오.
+
+입력 A) 작년 보고서 목차 (id, 제목):
+{last_toc}
+
+입력 B) 작년 매핑(JSON):
+{mapping_json}
+
+입력 C) 올해 PPT 슬라이드 인덱스 (id, 제목, topic/keywords):
+{this_ppt_index}
+
+설계 원칙:
+1. 작년 보고서의 구조·장절 체계를 기본 골격으로 계승합니다.
+2. 올해 PPT에 새로 등장한 주제는 새 섹션(status: "new")으로 추가합니다.
+3. 올해 다루지 않는 작년 섹션은 status: "dropped" 로 표시하되 목차에는 남깁니다.
+4. 내용이 크게 바뀐 섹션은 status: "modified", 그대로 이어지는 섹션은 "carryover".
+5. 각 말단(leaf) 섹션에는 올해 근거가 되는 슬라이드 id 목록과 작년 참조 섹션 id를
+   명시합니다.
+
+출력 규칙:
+- 오직 JSON 객체만 출력합니다. 설명 문구, 마크다운 펜스 없이 순수 JSON만.
+- 최상위 키는 "toc" 이며 값은 절(section) 배열입니다.
+- 각 절은 children 배열로 하위 절을 가질 수 있습니다.
+
+출력 형식 예시:
+{{
+  "toc": [
+    {{
+      "id": "S1",
+      "title": "서론",
+      "children": [
+        {{
+          "id": "S1.1",
+          "title": "시장 규모",
+          "source_this_year_slides": ["SL-2", "SL-3"],
+          "last_year_reference": "S1.1",
+          "status": "carryover",
+          "note": "올해 수치 갱신"
+        }}
+      ]
+    }}
+  ]
+}}

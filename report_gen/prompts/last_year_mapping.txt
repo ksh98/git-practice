@@ -1,0 +1,28 @@
+[TASK:last_year_mapping]
+당신은 작년 발표 슬라이드와 작년 최종 보고서의 대응 관계를 분석하는 도구입니다.
+아래 두 인덱스를 보고, 보고서의 각 섹션이 어떤 슬라이드에서 비롯되었는지 매핑하십시오.
+
+입력 A) 작년 PPT 슬라이드 인덱스 (id, 제목, topic/keywords):
+{ppt_index}
+
+입력 B) 작년 보고서 섹션 인덱스 (id, 제목):
+{report_index}
+
+출력 규칙:
+1. 오직 JSON 배열만 출력합니다. 설명 문구, 마크다운 펜스 없이 순수 JSON만.
+2. 각 원소는 하나의 보고서 섹션에 대응합니다.
+3. confidence 는 "high" | "medium" | "low" 중 하나.
+4. expansion_ratio 는 보고서가 슬라이드 대비 얼마나 확장되었는지의 대략치 문자열
+   (예: "1x", "3x").
+5. 대응 슬라이드가 없으면 source_slide_ids 를 빈 배열로 둡니다.
+
+출력 형식 예시:
+[
+  {{
+    "report_section_id": "S1.1",
+    "report_section_title": "시장 규모",
+    "source_slide_ids": ["SL-3", "SL-4"],
+    "confidence": "high",
+    "expansion_ratio": "3x"
+  }}
+]
