@@ -20,7 +20,7 @@ import shutil
 import subprocess
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 
 class ParseError(RuntimeError):
@@ -173,7 +173,7 @@ def parse_pdf(path: str | Path) -> list[PageData]:
 def convert_hwp_to_pdf(
     src: str | Path,
     dest_pdf: str | Path,
-    logger: Optional[Any] = None,
+    logger: Any | None = None,
 ) -> Path:
     """Convert an ``.hwp``/``.hwpx`` file to PDF.
 
@@ -221,7 +221,7 @@ def convert_hwp_to_pdf(
     )
 
 
-def _convert_with_hancom(src: Path, dest_pdf: Path, logger: Optional[Any]) -> Path:
+def _convert_with_hancom(src: Path, dest_pdf: Path, logger: Any | None) -> Path:
     """Convert using the Hancom Office ``HwpObject`` COM interface."""
     import win32com.client  # type: ignore  # lazy, Windows-only
 
@@ -240,9 +240,7 @@ def _convert_with_hancom(src: Path, dest_pdf: Path, logger: Optional[Any]) -> Pa
     return dest_pdf
 
 
-def _convert_with_libreoffice(
-    soffice: str, src: Path, dest_pdf: Path, logger: Optional[Any]
-) -> Path:
+def _convert_with_libreoffice(soffice: str, src: Path, dest_pdf: Path, logger: Any | None) -> Path:
     """Convert using ``soffice --headless --convert-to pdf``."""
     out_dir = dest_pdf.parent
     cmd = [
@@ -268,7 +266,7 @@ def _convert_with_libreoffice(
 def parse_report_input(
     src: str | Path,
     dest_pdf: str | Path,
-    logger: Optional[Any] = None,
+    logger: Any | None = None,
 ) -> list[PageData]:
     """Parse a report input that may be .pdf, .hwp, or .hwpx.
 
@@ -322,7 +320,7 @@ def dump_json(obj: Any, path: str | Path) -> Path:
     return path
 
 
-def _log(logger: Optional[Any], level: str, message: str) -> None:
+def _log(logger: Any | None, level: str, message: str) -> None:
     """Emit ``message`` to ``logger`` if provided."""
     if logger is not None:
         getattr(logger, level, logger.info)(message)

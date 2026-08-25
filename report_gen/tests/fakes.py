@@ -91,8 +91,9 @@ class ScriptedLLM:
         m = re.search(r"\[TASK:([a-z_]+)\]", prompt)
         return m.group(1) if m else "unknown"
 
-    def chat(self, prompt: str, *, system: Any = None, temperature: Any = None,
-             max_tokens: Any = None) -> FakeResponse:
+    def chat(
+        self, prompt: str, *, system: Any = None, temperature: Any = None, max_tokens: Any = None
+    ) -> FakeResponse:
         task = self._task(prompt)
         self.calls.append((task, temperature))
         if task == "normalize_ppt":
@@ -118,8 +119,15 @@ class ScriptedLLM:
             return FakeResponse(body.strip())
         return FakeResponse("(fake)")
 
-    def chat_json(self, prompt: str, *, system: Any = None, temperature: Any = None,
-                  max_tokens: Any = None, parse_retries: int = 2) -> Any:
+    def chat_json(
+        self,
+        prompt: str,
+        *,
+        system: Any = None,
+        temperature: Any = None,
+        max_tokens: Any = None,
+        parse_retries: int = 2,
+    ) -> Any:
         task = self._task(prompt)
         self.calls.append((task, temperature))
         if task == "last_year_mapping":
@@ -137,8 +145,9 @@ class ChunkRecordingLLM:
     prefix: str = "H"
     calls: list[str] = field(default_factory=list)
 
-    def chat(self, prompt: str, *, system: Any = None, temperature: Any = None,
-             max_tokens: Any = None) -> FakeResponse:
+    def chat(
+        self, prompt: str, *, system: Any = None, temperature: Any = None, max_tokens: Any = None
+    ) -> FakeResponse:
         self.calls.append(prompt)
         # Emit one heading per [Slide N]/[Page N] unit found in the chunk so the
         # merged output preserves a heading hierarchy across chunk boundaries.

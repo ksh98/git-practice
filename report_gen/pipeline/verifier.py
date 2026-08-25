@@ -9,14 +9,15 @@ can show a per-section summary (문제 없음 / N개 이슈).
 from __future__ import annotations
 
 import re
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from typing import Any
 
 from report_gen.pipeline.mapping import flatten_toc
 from report_gen.utils.config import LLMConfig
 from report_gen.utils.prompt_loader import PromptLibrary, default_library
 from report_gen.utils.workspace import Workspace
 
-ProgressCB = Optional[Callable[[str], None]]
+ProgressCB = Callable[[str], None] | None
 _ISSUES_RE = re.compile(r"<!--\s*issues:\s*(\d+)\s*-->")
 
 
@@ -32,7 +33,7 @@ def verify_section(
     draft_md: str,
     client: Any,
     config: LLMConfig,
-    prompts: Optional[PromptLibrary] = None,
+    prompts: PromptLibrary | None = None,
 ) -> tuple[str, int]:
     """Verify one draft; return the verification markdown and issue count."""
     prompts = prompts or default_library()
@@ -52,9 +53,9 @@ def verify_all(
     client: Any,
     config: LLMConfig,
     workspace: Workspace,
-    prompts: Optional[PromptLibrary] = None,
+    prompts: PromptLibrary | None = None,
     progress: ProgressCB = None,
-    only_ids: Optional[list[str]] = None,
+    only_ids: list[str] | None = None,
 ) -> dict[str, int]:
     """Verify every section that has a draft; write ``verify/{id}.md`` files.
 

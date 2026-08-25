@@ -102,7 +102,6 @@ def _populate(window) -> None:
 def main() -> None:
     """Render and save the three screenshots into this docs directory."""
     from PySide6.QtWidgets import QApplication
-
     from report_gen.gui.fonts import apply_korean_font
     from report_gen.gui.main_window import MainWindow
 

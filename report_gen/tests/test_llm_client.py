@@ -9,8 +9,8 @@ import pytest
 from report_gen.pipeline.llm_client import (
     ContextOverflowError,
     JSONParseError,
-    LMStudioClient,
     LLMError,
+    LMStudioClient,
     estimate_tokens,
     extract_json,
 )

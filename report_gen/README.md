@@ -175,7 +175,17 @@ pytest tests/        # 또는 pytest -v
 
 - 실제 LM Studio 없이 mock으로 전체 파이프라인을 검증합니다.
 - 픽스처(PPT/PDF)는 `tests/fixtures/generate.py`가 실행 시점에 생성합니다.
-- 최신 실행 결과: `docs/pytest_output.txt` (**33 passed**).
+- 최신 실행 결과: `docs/pytest_output.txt` (**34 passed**).
+- DOCX 변환 테스트는 pandoc이 설치된 환경에서만 실행되고, 없으면 자동으로 건너뜁니다
+  (실제 pandoc 환경에서 유효한 OOXML 패키지 생성까지 검증함).
+
+### 코드 스타일 검사 (ruff / black)
+
+```bash
+pip install ruff black          # 개발 도구
+ruff check report_gen           # 린트 (통과)
+black --check report_gen        # 포맷 (통과). 라인 길이 100, pyproject.toml에 설정
+```
 
 ---
 
@@ -185,7 +195,7 @@ pytest tests/        # 또는 pytest -v
 |---|---|
 | 연결 테스트 "연결 실패" | LM Studio 서버 미실행 또는 Base URL 불일치. 포트/모델명 확인. |
 | HWP 변환 실패 다이얼로그 | 한컴오피스·LibreOffice 모두 없음 → 한컴에서 직접 PDF 저장 후 재선택. |
-| DOCX가 안 생김 | pandoc 미설치. `final_report.md`는 생성됨 → 워드/한컴에서 수동 변환. |
+| DOCX가 안 생김 | pandoc 미설치. `pip install pypandoc_binary`(pandoc 내장) 또는 시스템 pandoc 설치. 그래도 `final_report.md`는 항상 생성됨 → 워드/한컴에서 수동 변환 가능. |
 | 한글이 네모(□)로 표시 | 한글 폰트 없음. Windows 맑은 고딕 / Linux `fonts-nanum` 설치. |
 | "컨텍스트 초과" 경고 | 입력이 모델 컨텍스트보다 큼. 사이드바 Context len을 모델에 맞게 조정하면 |
 |  | Step 2가 자동으로 더 잘게 청킹합니다. |

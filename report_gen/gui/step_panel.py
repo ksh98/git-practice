@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -43,8 +41,8 @@ class StepPanel(QWidget):
         title: str,
         description: str,
         needs_confirm: bool = False,
-        extra_widget: Optional[QWidget] = None,
-        parent: Optional[QWidget] = None,
+        extra_widget: QWidget | None = None,
+        parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.step_no = step_no
@@ -55,7 +53,7 @@ class StepPanel(QWidget):
         title: str,
         description: str,
         needs_confirm: bool,
-        extra_widget: Optional[QWidget],
+        extra_widget: QWidget | None,
     ) -> None:
         root = QVBoxLayout(self)
 
@@ -70,9 +68,7 @@ class StepPanel(QWidget):
         self.run_btn = QPushButton("실행")
         self.run_btn.clicked.connect(lambda: self.runRequested.emit(self.step_no))
         self.open_btn = QPushButton("결과물 열기")
-        self.open_btn.clicked.connect(
-            lambda: self.openResultRequested.emit(self.step_no)
-        )
+        self.open_btn.clicked.connect(lambda: self.openResultRequested.emit(self.step_no))
         self.status_label = QLabel()
         controls.addWidget(self.run_btn)
         controls.addWidget(self.open_btn)
@@ -89,13 +85,11 @@ class StepPanel(QWidget):
         self.log_view.setPlaceholderText("로그가 여기에 표시됩니다.")
         root.addWidget(self.log_view, stretch=1)
 
-        self.confirm_btn: Optional[QPushButton] = None
+        self.confirm_btn: QPushButton | None = None
         if needs_confirm:
             self.confirm_btn = QPushButton("검토 완료, 다음 단계 진행")
             self.confirm_btn.setStyleSheet("font-weight:bold; padding:6px;")
-            self.confirm_btn.clicked.connect(
-                lambda: self.confirmed.emit(self.step_no)
-            )
+            self.confirm_btn.clicked.connect(lambda: self.confirmed.emit(self.step_no))
             root.addWidget(self.confirm_btn)
 
         self.set_status("pending")

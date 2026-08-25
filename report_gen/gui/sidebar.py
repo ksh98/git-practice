@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
@@ -36,12 +35,12 @@ class Sidebar(QWidget):
 
     testConnectionRequested = Signal()
 
-    def __init__(self, parent: Optional[QWidget] = None) -> None:
+    def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setFixedWidth(SIDEBAR_WIDTH)
-        self._last_ppt: Optional[str] = None
-        self._last_report: Optional[str] = None
-        self._this_ppt: Optional[str] = None
+        self._last_ppt: str | None = None
+        self._last_report: str | None = None
+        self._this_ppt: str | None = None
         self._build()
 
     # -- construction -------------------------------------------------------
@@ -123,16 +122,14 @@ class Sidebar(QWidget):
         self.last_ppt_label.setText(f"작년 PPT: {_name(self._last_ppt)}")
 
     def _choose_last_report(self) -> None:
-        self._last_report = self._pick_file(
-            "작년 HWP/PDF 선택", "보고서 (*.hwp *.hwpx *.pdf)"
-        )
+        self._last_report = self._pick_file("작년 HWP/PDF 선택", "보고서 (*.hwp *.hwpx *.pdf)")
         self.last_report_label.setText(f"작년 HWP/PDF: {_name(self._last_report)}")
 
     def _choose_this_ppt(self) -> None:
         self._this_ppt = self._pick_file("올해 PPT 선택", "PowerPoint (*.pptx)")
         self.this_ppt_label.setText(f"올해 PPT: {_name(self._this_ppt)}")
 
-    def _pick_file(self, caption: str, filt: str) -> Optional[str]:
+    def _pick_file(self, caption: str, filt: str) -> str | None:
         path, _ = QFileDialog.getOpenFileName(self, caption, "", filt)
         return path or None
 
@@ -176,6 +173,6 @@ class Sidebar(QWidget):
         self.this_ppt_label.setText(f"올해 PPT: {_name(self._this_ppt)}")
 
 
-def _name(path: Optional[str]) -> str:
+def _name(path: str | None) -> str:
     """Return a display file name for ``path`` (or a placeholder)."""
     return Path(path).name if path else "(미선택)"

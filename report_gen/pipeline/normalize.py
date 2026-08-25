@@ -9,14 +9,15 @@ carry the tagging rules (heading ids, slide ids, topic/keyword tags).
 
 from __future__ import annotations
 
-from typing import Any, Callable, Optional, Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 from report_gen.pipeline.llm_client import estimate_tokens
 from report_gen.pipeline.parsers import PageData, SlideData
 from report_gen.utils.config import LLMConfig
 from report_gen.utils.prompt_loader import PromptLibrary, default_library
 
-ProgressCB = Optional[Callable[[str], None]]
+ProgressCB = Callable[[str], None] | None
 
 # Default per-chunk token budget for normalization input (spec: ~40K).
 DEFAULT_CHUNK_TOKENS = 40_000
@@ -93,9 +94,9 @@ def _normalize(
     prompt_name: str,
     client: Any,
     config: LLMConfig,
-    prompts: Optional[PromptLibrary],
+    prompts: PromptLibrary | None,
     progress: ProgressCB,
-    chunk_tokens: Optional[int],
+    chunk_tokens: int | None,
 ) -> str:
     """Shared normalization driver used by ppt/report wrappers."""
     prompts = prompts or default_library()
@@ -121,24 +122,22 @@ def normalize_ppt(
     slides: list[SlideData],
     client: Any,
     config: LLMConfig,
-    prompts: Optional[PromptLibrary] = None,
+    prompts: PromptLibrary | None = None,
     progress: ProgressCB = None,
-    chunk_tokens: Optional[int] = None,
+    chunk_tokens: int | None = None,
 ) -> str:
     """Normalize a presentation into slide-tagged markdown (``## Slide N``)."""
     unit_texts = [slide_to_text(s) for s in slides]
-    return _normalize(
-        unit_texts, "normalize_ppt", client, config, prompts, progress, chunk_tokens
-    )
+    return _normalize(unit_texts, "normalize_ppt", client, config, prompts, progress, chunk_tokens)
 
 
 def normalize_report(
     pages: list[PageData],
     client: Any,
     config: LLMConfig,
-    prompts: Optional[PromptLibrary] = None,
+    prompts: PromptLibrary | None = None,
     progress: ProgressCB = None,
-    chunk_tokens: Optional[int] = None,
+    chunk_tokens: int | None = None,
 ) -> str:
     """Normalize a report PDF into heading-tagged markdown (``## 1.1`` + id)."""
     unit_texts = [page_to_text(p) for p in pages]

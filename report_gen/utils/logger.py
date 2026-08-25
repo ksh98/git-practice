@@ -10,7 +10,6 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
 
 _LOG_FORMAT = "%(asctime)s | %(levelname)-7s | %(name)s | %(message)s"
 _DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
@@ -18,7 +17,7 @@ _DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 def setup_logger(
     name: str = "report_gen",
-    log_dir: Optional[str | Path] = None,
+    log_dir: str | Path | None = None,
     level: str | int = "INFO",
     to_console: bool = True,
 ) -> logging.Logger:

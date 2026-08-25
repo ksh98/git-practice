@@ -7,11 +7,26 @@ Asserts that each step writes the artifacts described in the workspace spec.
 
 from __future__ import annotations
 
+import zipfile
+
+import pytest
+
 from report_gen.pipeline.runner import PipelineRunner
 from report_gen.tests.fakes import ScriptedLLM
 from report_gen.tests.fixtures.generate import make_sample_pdf, make_sample_pptx
 from report_gen.utils.config import ProjectConfig
 from report_gen.utils.workspace import Workspace
+
+
+def _pandoc_available() -> bool:
+    """Return True if a pandoc binary is reachable via pypandoc."""
+    try:
+        import pypandoc
+
+        pypandoc.get_pandoc_version()
+        return True
+    except Exception:  # noqa: BLE001 - any failure means "not available"
+        return False
 
 
 def _prepare(tmp_path):
@@ -86,6 +101,23 @@ def test_pipeline_pauses_at_step4_when_confirm_declines(tmp_path):
     assert ws.this_toc_json.exists()  # Step 4 output written
     assert not ws.draft_path("S1.1").exists()  # Step 5 not run
     assert result["final_md"] is None
+
+
+@pytest.mark.skipif(not _pandoc_available(), reason="pandoc가 설치되어 있지 않음")
+def test_step7_produces_valid_docx_with_pandoc(tmp_path):
+    """When pandoc is available, Step 7 writes a valid OOXML .docx package."""
+    ws, cfg = _prepare(tmp_path)
+    runner = PipelineRunner(cfg, ws, ScriptedLLM())
+    result = runner.run_all(confirm=lambda step: True)
+
+    docx = result["final_docx"]
+    assert docx is not None and docx.exists()
+    with zipfile.ZipFile(docx) as z:
+        names = z.namelist()
+        assert "word/document.xml" in names
+        body = z.read("word/document.xml").decode("utf-8", "ignore")
+    # Korean front matter survives the markdown -> docx conversion.
+    assert "요약" in body
 
 
 def test_step5_partial_regeneration(tmp_path):

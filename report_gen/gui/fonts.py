@@ -7,8 +7,6 @@ macOS: 애플 SD 산돌고딕 Neo, Linux: 나눔고딕 등) and applies it to th
 from __future__ import annotations
 
 import platform
-from typing import Optional
-
 
 # Preference order per platform.
 _CANDIDATES = {
@@ -24,7 +22,7 @@ _CANDIDATES = {
 }
 
 
-def pick_korean_font(available: Optional[set[str]] = None) -> Optional[str]:
+def pick_korean_font(available: set[str] | None = None) -> str | None:
     """Return the best available Korean font family name, or ``None``.
 
     Args:
@@ -49,7 +47,7 @@ def pick_korean_font(available: Optional[set[str]] = None) -> Optional[str]:
     return None
 
 
-def apply_korean_font(app) -> Optional[str]:
+def apply_korean_font(app) -> str | None:
     """Apply a detected Korean font to ``app`` and return the family used."""
     from PySide6.QtGui import QFont
 

@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import shutil
 from pathlib import Path
-from typing import Optional
 
 
 class Workspace:
@@ -190,7 +189,7 @@ def _safe(name: str) -> str:
     return cleaned or "section"
 
 
-def find_project(root: str | Path, project_name: str) -> Optional[Workspace]:
+def find_project(root: str | Path, project_name: str) -> Workspace | None:
     """Return a :class:`Workspace` if the project already exists, else ``None``."""
     ws = Workspace(root, project_name)
     return ws if ws.exists() else None

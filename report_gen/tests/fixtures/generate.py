@@ -10,13 +10,13 @@ across environments; the PPTX fixtures include Korean to exercise Hangul paths.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional, Sequence
 
 
 def make_sample_pptx(
     path: str | Path,
-    titles: Optional[Sequence[str]] = None,
+    titles: Sequence[str] | None = None,
     with_table: bool = True,
     with_notes: bool = True,
 ) -> Path:
@@ -34,10 +34,7 @@ def make_sample_pptx(
     from pptx import Presentation
     from pptx.util import Inches
 
-    titles = list(
-        titles
-        or ["회사 개요", "시장 규모", "제품 로드맵", "재무 성과"]
-    )
+    titles = list(titles or ["회사 개요", "시장 규모", "제품 로드맵", "재무 성과"])
     prs = Presentation()
     title_body_layout = prs.slide_layouts[1]  # "Title and Content"
 
@@ -70,7 +67,7 @@ def make_sample_pptx(
 
 def make_sample_pdf(
     path: str | Path,
-    pages: Optional[Sequence[Sequence[str]]] = None,
+    pages: Sequence[Sequence[str]] | None = None,
 ) -> Path:
     """Create a small PDF where each page holds several lines of ASCII text.
 
@@ -88,12 +85,21 @@ def make_sample_pdf(
     pages = list(
         pages
         or [
-            ["Section 1. Overview", "This is page one of the sample report.",
-             "Market summary and background."],
-            ["Section 2. Market Size", "Revenue was 100 in 2024.",
-             "Growth trend continues into the year."],
-            ["Section 3. Roadmap", "Product plans for the next period.",
-             "Key milestones are listed here."],
+            [
+                "Section 1. Overview",
+                "This is page one of the sample report.",
+                "Market summary and background.",
+            ],
+            [
+                "Section 2. Market Size",
+                "Revenue was 100 in 2024.",
+                "Growth trend continues into the year.",
+            ],
+            [
+                "Section 3. Roadmap",
+                "Product plans for the next period.",
+                "Key milestones are listed here.",
+            ],
         ]
     )
     path = Path(path)

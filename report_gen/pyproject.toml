@@ -20,11 +20,11 @@ test = ["pytest>=8.0", "reportlab>=4.0"]
 report-gen = "report_gen.main:main"
 
 [tool.black]
-line-length = 90
+line-length = 100
 target-version = ["py310"]
 
 [tool.ruff]
-line-length = 90
+line-length = 100
 target-version = "py310"
 
 [tool.ruff.lint]
@@ -34,6 +34,11 @@ ignore = ["D203", "D213"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D"]           # tests don't require full docstrings
 "docs/*" = ["D"]
+# Trivial one-line path accessors (@property) and dataclass to_dict are
+# self-documenting; Qt widget __init__ bodies are UI wiring, not API surface.
+"utils/workspace.py" = ["D102"]
+"pipeline/parsers.py" = ["D102"]
+"gui/*" = ["D102", "D107"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

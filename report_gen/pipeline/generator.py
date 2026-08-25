@@ -10,7 +10,8 @@ resumed or re-run section by section.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from typing import Any
 
 from report_gen.pipeline.mapping import flatten_toc
 from report_gen.utils.config import LLMConfig
@@ -18,13 +19,11 @@ from report_gen.utils.md_utils import extract_block_by_id, extract_blocks_by_ids
 from report_gen.utils.prompt_loader import PromptLibrary, default_library
 from report_gen.utils.workspace import Workspace
 
-ProgressCB = Optional[Callable[[str], None]]
+ProgressCB = Callable[[str], None] | None
 _NONE = "(해당 자료 없음)"
 
 
-def last_year_slides_for(
-    report_section_id: str, mapping: list[dict[str, Any]]
-) -> list[str]:
+def last_year_slides_for(report_section_id: str, mapping: list[dict[str, Any]]) -> list[str]:
     """Return last-year slide ids mapped to ``report_section_id``."""
     slide_ids: list[str] = []
     for rec in mapping:
@@ -69,13 +68,11 @@ def generate_section(
     this_ppt_md: str,
     client: Any,
     config: LLMConfig,
-    prompts: Optional[PromptLibrary] = None,
+    prompts: PromptLibrary | None = None,
 ) -> str:
     """Generate the markdown draft for a single section and return it."""
     prompts = prompts or default_library()
-    refs = build_section_references(
-        section, mapping, last_ppt_md, last_report_md, this_ppt_md
-    )
+    refs = build_section_references(section, mapping, last_ppt_md, last_report_md, this_ppt_md)
     prompt = prompts.render(
         "generate_section",
         section_id=section.get("id", ""),
@@ -98,9 +95,9 @@ def generate_all(
     client: Any,
     config: LLMConfig,
     workspace: Workspace,
-    prompts: Optional[PromptLibrary] = None,
+    prompts: PromptLibrary | None = None,
     progress: ProgressCB = None,
-    only_ids: Optional[list[str]] = None,
+    only_ids: list[str] | None = None,
     skip_existing: bool = False,
 ) -> list[str]:
     """Generate drafts for all (or a subset of) leaf sections.
@@ -108,7 +105,9 @@ def generate_all(
     Args:
         toc: Confirmed TOC dict.
         mapping: Step-3 mapping list.
-        last_ppt_md / last_report_md / this_ppt_md: Normalized sources.
+        last_ppt_md: Normalized markdown of last year's presentation.
+        last_report_md: Normalized markdown of last year's report.
+        this_ppt_md: Normalized markdown of this year's presentation.
         client: LLM client.
         config: LLM settings.
         workspace: Target workspace (drafts are written under ``drafts/``).

@@ -101,7 +101,7 @@ def extract_blocks_by_ids(md: str, block_ids: list[str]) -> str:
 
 
 def build_report_index(md: str) -> str:
-    """Return a compact index of report headings for the mapping prompt.
+    r"""Return a compact index of report headings for the mapping prompt.
 
     Each line is ``<id>\t<indent by level>title``.
     """

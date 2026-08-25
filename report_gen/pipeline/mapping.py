@@ -8,13 +8,14 @@ the full documents -- and expect JSON back, which is parsed via
 from __future__ import annotations
 
 import json
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from typing import Any
 
 from report_gen.utils.config import LLMConfig
 from report_gen.utils.md_utils import build_ppt_index, build_report_index
 from report_gen.utils.prompt_loader import PromptLibrary, default_library
 
-ProgressCB = Optional[Callable[[str], None]]
+ProgressCB = Callable[[str], None] | None
 
 
 def generate_mapping(
@@ -22,7 +23,7 @@ def generate_mapping(
     last_report_md: str,
     client: Any,
     config: LLMConfig,
-    prompts: Optional[PromptLibrary] = None,
+    prompts: PromptLibrary | None = None,
     progress: ProgressCB = None,
 ) -> list[dict[str, Any]]:
     """Step 3: build the last-year PPT <-> report section mapping.
@@ -46,9 +47,7 @@ def generate_mapping(
     report_index = build_report_index(last_report_md)
     _emit(progress, "작년 PPT/보고서 인덱스로 매핑 요청 중...")
 
-    prompt = prompts.render(
-        "last_year_mapping", ppt_index=ppt_index, report_index=report_index
-    )
+    prompt = prompts.render("last_year_mapping", ppt_index=ppt_index, report_index=report_index)
     result = client.chat_json(prompt, temperature=config.temperature_normalize)
     # Accept either a bare list or an object wrapping a "mapping" list.
     if isinstance(result, dict):
@@ -65,7 +64,7 @@ def design_toc(
     this_ppt_md: str,
     client: Any,
     config: LLMConfig,
-    prompts: Optional[PromptLibrary] = None,
+    prompts: PromptLibrary | None = None,
     progress: ProgressCB = None,
 ) -> dict[str, Any]:
     """Step 4: design this year's table of contents.

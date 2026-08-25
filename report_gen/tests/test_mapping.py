@@ -29,9 +29,7 @@ class _ScriptedOpenAI:
             item = self._script.pop(0)
             return _openai_response(item)
 
-        self.chat = types.SimpleNamespace(
-            completions=types.SimpleNamespace(create=create)
-        )
+        self.chat = types.SimpleNamespace(completions=types.SimpleNamespace(create=create))
         self.models = types.SimpleNamespace(list=lambda: types.SimpleNamespace(data=[]))
 
 

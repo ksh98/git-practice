@@ -14,8 +14,9 @@ without re-parsing the source files.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any
 
 from report_gen.pipeline import generator, integrator, mapping, normalize, parsers
 from report_gen.pipeline.parsers import PageData, SlideData
@@ -23,7 +24,7 @@ from report_gen.utils.config import ProjectConfig
 from report_gen.utils.prompt_loader import PromptLibrary, default_library
 from report_gen.utils.workspace import Workspace
 
-ProgressCB = Optional[Callable[[str], None]]
+ProgressCB = Callable[[str], None] | None
 
 STEP_TITLES = {
     1: "파싱",
@@ -44,8 +45,8 @@ class PipelineRunner:
         config: ProjectConfig,
         workspace: Workspace,
         client: Any,
-        prompts: Optional[PromptLibrary] = None,
-        logger: Optional[Any] = None,
+        prompts: PromptLibrary | None = None,
+        logger: Any | None = None,
         progress: ProgressCB = None,
     ) -> None:
         """Create a runner.
@@ -148,8 +149,13 @@ class PipelineRunner:
         this_ppt_md = self.workspace.this_ppt_md.read_text(encoding="utf-8")
         map_list = json.loads(self.workspace.last_mapping_json.read_text(encoding="utf-8"))
         toc = mapping.design_toc(
-            last_hwp_md, map_list, this_ppt_md, self.client, self.config.llm,
-            self.prompts, self.progress,
+            last_hwp_md,
+            map_list,
+            this_ppt_md,
+            self.client,
+            self.config.llm,
+            self.prompts,
+            self.progress,
         )
         parsers.dump_json(toc, self.workspace.this_toc_json)
         self._emit("Step 4 완료 (사용자 검토·확정 필요)")
@@ -157,51 +163,69 @@ class PipelineRunner:
 
     # -- Step 5 -------------------------------------------------------------
     def step5_generate(
-        self, only_ids: Optional[list[str]] = None, skip_existing: bool = False
+        self, only_ids: list[str] | None = None, skip_existing: bool = False
     ) -> list[str]:
         """Generate section drafts (optionally a subset for regeneration)."""
         self._emit("Step 5: 섹션별 초안 생성 시작")
         toc, map_list, last_ppt_md, last_hwp_md, this_ppt_md = self._load_gen_inputs()
         generated = generator.generate_all(
-            toc, map_list, last_ppt_md, last_hwp_md, this_ppt_md,
-            self.client, self.config.llm, self.workspace, self.prompts, self.progress,
-            only_ids=only_ids, skip_existing=skip_existing,
+            toc,
+            map_list,
+            last_ppt_md,
+            last_hwp_md,
+            this_ppt_md,
+            self.client,
+            self.config.llm,
+            self.workspace,
+            self.prompts,
+            self.progress,
+            only_ids=only_ids,
+            skip_existing=skip_existing,
         )
         self._emit("Step 5 완료")
         return generated
 
     # -- Step 6 -------------------------------------------------------------
-    def step6_verify(self, only_ids: Optional[list[str]] = None) -> dict[str, int]:
+    def step6_verify(self, only_ids: list[str] | None = None) -> dict[str, int]:
         """Verify section drafts and write verification results."""
         from report_gen.pipeline import verifier
 
         self._emit("Step 6: 자체 검증 시작")
         toc = json.loads(self.workspace.this_toc_json.read_text(encoding="utf-8"))
         results = verifier.verify_all(
-            toc, self.client, self.config.llm, self.workspace, self.prompts,
-            self.progress, only_ids=only_ids,
+            toc,
+            self.client,
+            self.config.llm,
+            self.workspace,
+            self.prompts,
+            self.progress,
+            only_ids=only_ids,
         )
         self._emit("Step 6 완료")
         return results
 
     # -- Step 7 -------------------------------------------------------------
-    def step7_integrate(self) -> dict[str, Optional[Path]]:
+    def step7_integrate(self) -> dict[str, Path | None]:
         """Integrate drafts into the final report and convert to DOCX."""
         self._emit("Step 7: 통합 시작")
         toc = json.loads(self.workspace.this_toc_json.read_text(encoding="utf-8"))
         last_hwp_md = self.workspace.last_hwp_md.read_text(encoding="utf-8")
         result = integrator.integrate(
-            toc, last_hwp_md, self.client, self.config.llm, self.workspace,
-            self.prompts, self.progress,
-            reference_docx=self.config.reference_docx_path, logger=self.logger,
+            toc,
+            last_hwp_md,
+            self.client,
+            self.config.llm,
+            self.workspace,
+            self.prompts,
+            self.progress,
+            reference_docx=self.config.reference_docx_path,
+            logger=self.logger,
         )
         self._emit("Step 7 완료")
         return result
 
     # -- full run -----------------------------------------------------------
-    def run_all(
-        self, confirm: Optional[Callable[[int], bool]] = None
-    ) -> dict[str, Optional[Path]]:
+    def run_all(self, confirm: Callable[[int], bool] | None = None) -> dict[str, Path | None]:
         """Run Steps 1-7 sequentially, pausing for confirmation after 4 and 7.
 
         Args:

@@ -17,8 +17,9 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any
 
 from report_gen.pipeline.llm_client import ContextOverflowError
 from report_gen.pipeline.mapping import flatten_toc
@@ -26,7 +27,7 @@ from report_gen.utils.config import LLMConfig
 from report_gen.utils.prompt_loader import PromptLibrary, default_library
 from report_gen.utils.workspace import Workspace
 
-ProgressCB = Optional[Callable[[str], None]]
+ProgressCB = Callable[[str], None] | None
 
 _DELIM_SUMMARY = "===요약==="
 _DELIM_INTRO = "===서론==="
@@ -50,7 +51,7 @@ def generate_front_back_matter(
     last_report_md: str,
     client: Any,
     config: LLMConfig,
-    prompts: Optional[PromptLibrary] = None,
+    prompts: PromptLibrary | None = None,
 ) -> dict[str, str]:
     """Generate 요약/서론/결론 and return them as a dict.
 
@@ -59,9 +60,7 @@ def generate_front_back_matter(
     """
     prompts = prompts or default_library()
     style_ref = last_report_md[:_STYLE_REF_MAX_CHARS]
-    prompt = prompts.render(
-        "intro_conclusion", body=body_md, style_reference=style_ref
-    )
+    prompt = prompts.render("intro_conclusion", body=body_md, style_reference=style_ref)
     text = client.chat(prompt, temperature=config.temperature).text
     return _split_front_back(text)
 
@@ -104,7 +103,7 @@ def unify_tone(
     body_md: str,
     client: Any,
     config: LLMConfig,
-    prompts: Optional[PromptLibrary] = None,
+    prompts: PromptLibrary | None = None,
     progress: ProgressCB = None,
 ) -> str:
     """Run the tone/terminology-unification pass on ``body_md``.
@@ -122,9 +121,7 @@ def unify_tone(
         unified = []
         for chunk in chunks:
             prompt = prompts.render("style_unify", body=chunk)
-            unified.append(
-                client.chat(prompt, temperature=config.temperature_unify).text.strip()
-            )
+            unified.append(client.chat(prompt, temperature=config.temperature_unify).text.strip())
         return "\n\n".join(unified)
 
 
@@ -141,9 +138,7 @@ def _split_on_headings(md: str) -> list[str]:
     return chunks
 
 
-def assemble_final(
-    project_name: str, front_back: dict[str, str], body_md: str
-) -> str:
+def assemble_final(project_name: str, front_back: dict[str, str], body_md: str) -> str:
     """Assemble the final markdown document (title, 요약, 서론, body, 결론)."""
     parts = [f"# {project_name}"]
     if front_back.get("summary"):
@@ -159,9 +154,9 @@ def assemble_final(
 def convert_to_docx(
     md_path: str | Path,
     docx_path: str | Path,
-    reference_docx: Optional[str | Path] = None,
-    logger: Optional[Any] = None,
-) -> Optional[Path]:
+    reference_docx: str | Path | None = None,
+    logger: Any | None = None,
+) -> Path | None:
     """Convert a markdown file to DOCX using pypandoc or system pandoc.
 
     Args:
@@ -222,11 +217,11 @@ def integrate(
     client: Any,
     config: LLMConfig,
     workspace: Workspace,
-    prompts: Optional[PromptLibrary] = None,
+    prompts: PromptLibrary | None = None,
     progress: ProgressCB = None,
-    reference_docx: Optional[str | Path] = None,
-    logger: Optional[Any] = None,
-) -> dict[str, Optional[Path]]:
+    reference_docx: str | Path | None = None,
+    logger: Any | None = None,
+) -> dict[str, Path | None]:
     """Run the full Step-7 integration and return output paths.
 
     Returns:
@@ -249,9 +244,7 @@ def integrate(
     _emit(progress, f"final_report.md 저장: {workspace.final_md}")
 
     _emit(progress, "DOCX 변환 중...")
-    docx = convert_to_docx(
-        workspace.final_md, workspace.final_docx, reference_docx, logger
-    )
+    docx = convert_to_docx(workspace.final_md, workspace.final_docx, reference_docx, logger)
     if docx:
         _emit(progress, f"final_report.docx 저장: {docx}")
     else:
@@ -265,7 +258,7 @@ def _emit(progress: ProgressCB, message: str) -> None:
         progress(message)
 
 
-def _log(logger: Optional[Any], level: str, message: str) -> None:
+def _log(logger: Any | None, level: str, message: str) -> None:
     """Emit ``message`` to ``logger`` if provided."""
     if logger is not None:
         getattr(logger, level, logger.info)(message)

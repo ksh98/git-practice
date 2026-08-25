@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any
 
-from PySide6.QtCore import Qt, QThread, QTimer
+from PySide6.QtCore import QThread, QTimer, QUrl
 from PySide6.QtGui import QAction, QDesktopServices
-from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import (
-    QFileDialog,
     QHBoxLayout,
     QMainWindow,
     QMessageBox,
@@ -50,18 +49,18 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("로컬 LLM 보고서 생성기")
         self.resize(1200, 800)
 
-        self.config: Optional[ProjectConfig] = None
-        self.workspace: Optional[Workspace] = None
-        self.client: Optional[LMStudioClient] = None
-        self.runner: Optional[PipelineRunner] = None
+        self.config: ProjectConfig | None = None
+        self.workspace: Workspace | None = None
+        self.client: LMStudioClient | None = None
+        self.runner: PipelineRunner | None = None
         self.cancel_event = threading.Event()
         self.logger = setup_logger("report_gen.gui", level="INFO")
 
-        self._thread: Optional[QThread] = None
-        self._worker: Optional[PipelineWorker] = None
+        self._thread: QThread | None = None
+        self._worker: PipelineWorker | None = None
         self._auto_queue: list[int] = []
         self._last_tokens = 0
-        self._run_started: Optional[float] = None
+        self._run_started: float | None = None
         self._active_step = 0
 
         self._build_ui()
@@ -87,7 +86,7 @@ class MainWindow(QMainWindow):
         self.verify_list.viewRequested.connect(self.on_view_verify)
 
         for step in range(1, 8):
-            extra: Optional[QWidget] = None
+            extra: QWidget | None = None
             if step == 4:
                 extra = self.toc_editor
             elif step == 5:
@@ -159,9 +158,7 @@ class MainWindow(QMainWindow):
         self.config = cfg
         self.workspace = ws
         cfg.save(ws.config_path)
-        self.logger = setup_logger(
-            "report_gen.gui", log_dir=ws.logs_dir, level=cfg.log_level
-        )
+        self.logger = setup_logger("report_gen.gui", log_dir=ws.logs_dir, level=cfg.log_level)
         self.cancel_event = threading.Event()
         self.client = LMStudioClient(
             cfg.llm,
@@ -169,9 +166,7 @@ class MainWindow(QMainWindow):
             token_callback=self._on_tokens,
             cancel_event=self.cancel_event,
         )
-        self.runner = PipelineRunner(
-            cfg, ws, self.client, logger=self.logger
-        )
+        self.runner = PipelineRunner(cfg, ws, self.client, logger=self.logger)
         return True
 
     # -- connection test ----------------------------------------------------
@@ -186,9 +181,7 @@ class MainWindow(QMainWindow):
 
         self._run_async(
             work,
-            on_done=lambda ids: self.sidebar.set_connection_status(
-                f"연결됨 ({len(ids)} 모델)"
-            ),
+            on_done=lambda ids: self.sidebar.set_connection_status(f"연결됨 ({len(ids)} 모델)"),
             on_fail=lambda msg: self.sidebar.set_connection_status("연결 실패"),
             panel=None,
         )
@@ -255,9 +248,7 @@ class MainWindow(QMainWindow):
                 self.verify_list.set_verify(sid, count)
                 self.verify_list.set_status(sid, "done")
         if step == 7:
-            QMessageBox.information(
-                self, "완료", "통합이 완료되었습니다. 출력 폴더를 확인하세요."
-            )
+            QMessageBox.information(self, "완료", "통합이 완료되었습니다. 출력 폴더를 확인하세요.")
         self._update_status(f"Step {step} 완료")
         # Auto pipeline advancement (pause after 4 and 7).
         if auto and step not in (4, 7):
@@ -385,7 +376,7 @@ class MainWindow(QMainWindow):
         func: Callable[..., Any],
         on_done: Callable[[Any], None],
         on_fail: Callable[[str], None],
-        panel: Optional[StepPanel],
+        panel: StepPanel | None,
     ) -> None:
         """Run ``func`` on a QThread, wiring progress/finished/failed."""
         if self._thread is not None and self._thread.isRunning():

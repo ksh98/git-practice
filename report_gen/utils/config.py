@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 # Default endpoint / model values (kept here so the rest of the code never
 # hard-codes URLs or model names -- see the "하드코딩 최소화" requirement).
@@ -60,7 +60,7 @@ class LLMConfig:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "LLMConfig":
+    def from_dict(cls, data: dict[str, Any]) -> LLMConfig:
         """Build an :class:`LLMConfig`, ignoring unknown keys."""
         known = {f for f in cls.__dataclass_fields__}  # type: ignore[attr-defined]
         return cls(**{k: v for k, v in (data or {}).items() if k in known})
@@ -84,10 +84,10 @@ class ProjectConfig:
     project_name: str = "untitled"
     workspace_root: str = DEFAULT_WORKSPACE_ROOT
     llm: LLMConfig = field(default_factory=LLMConfig)
-    last_ppt_path: Optional[str] = None
-    last_report_path: Optional[str] = None
-    this_ppt_path: Optional[str] = None
-    reference_docx_path: Optional[str] = None
+    last_ppt_path: str | None = None
+    last_report_path: str | None = None
+    this_ppt_path: str | None = None
+    reference_docx_path: str | None = None
     log_level: str = "INFO"
 
     def to_dict(self) -> dict[str, Any]:
@@ -96,7 +96,7 @@ class ProjectConfig:
         return data
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ProjectConfig":
+    def from_dict(cls, data: dict[str, Any]) -> ProjectConfig:
         """Build a :class:`ProjectConfig` from a (possibly partial) dict."""
         data = dict(data or {})
         llm = LLMConfig.from_dict(data.pop("llm", {}) or {})
@@ -115,7 +115,7 @@ class ProjectConfig:
         return path
 
     @classmethod
-    def load(cls, path: str | Path) -> "ProjectConfig":
+    def load(cls, path: str | Path) -> ProjectConfig:
         """Load configuration from a JSON file at ``path``."""
         raw = Path(path).read_text(encoding="utf-8")
         return cls.from_dict(json.loads(raw))

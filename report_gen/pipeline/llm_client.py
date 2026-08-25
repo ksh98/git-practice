@@ -21,8 +21,9 @@ import math
 import re
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Optional
+from typing import Any
 
 from report_gen.utils.config import LLMConfig
 
@@ -109,7 +110,7 @@ def extract_json(text: str) -> Any:
     raise JSONParseError("no JSON object/array found in response")
 
 
-def _first_json_region(text: str) -> Optional[str]:
+def _first_json_region(text: str) -> str | None:
     """Return the first balanced ``{...}`` or ``[...]`` substring, or ``None``."""
     starts = [i for i, c in enumerate(text) if c in "{["]
     for start in starts:
@@ -145,10 +146,10 @@ class LMStudioClient:
     def __init__(
         self,
         config: LLMConfig,
-        logger: Optional[Any] = None,
-        openai_client: Optional[Any] = None,
-        token_callback: Optional[Callable[[LLMResponse], None]] = None,
-        cancel_event: Optional[threading.Event] = None,
+        logger: Any | None = None,
+        openai_client: Any | None = None,
+        token_callback: Callable[[LLMResponse], None] | None = None,
+        cancel_event: threading.Event | None = None,
         backoff_base: float = 2.0,
     ) -> None:
         """Create a client.
@@ -181,8 +182,7 @@ class LMStudioClient:
                 from openai import OpenAI
             except ImportError as exc:  # pragma: no cover - env dependent
                 raise LLMError(
-                    "The 'openai' package is required. Install with "
-                    "'pip install openai>=1.30'."
+                    "The 'openai' package is required. Install with " "'pip install openai>=1.30'."
                 ) from exc
             self._client = OpenAI(
                 base_url=self.config.base_url,
@@ -211,9 +211,9 @@ class LMStudioClient:
         self,
         prompt: str,
         *,
-        system: Optional[str] = None,
-        temperature: Optional[float] = None,
-        max_tokens: Optional[int] = None,
+        system: str | None = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> LLMResponse:
         """Send a single-turn chat completion with retries.
 
@@ -241,7 +241,7 @@ class LMStudioClient:
         messages.append({"role": "user", "content": prompt})
 
         attempts = max(1, self.config.max_retries)
-        last_exc: Optional[Exception] = None
+        last_exc: Exception | None = None
         for attempt in range(1, attempts + 1):
             self._raise_if_cancelled()
             try:
@@ -276,9 +276,9 @@ class LMStudioClient:
         self,
         prompt: str,
         *,
-        system: Optional[str] = None,
-        temperature: Optional[float] = None,
-        max_tokens: Optional[int] = None,
+        system: str | None = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
         parse_retries: int = 2,
     ) -> Any:
         """Send a chat completion and parse the response as JSON.
@@ -300,11 +300,9 @@ class LMStudioClient:
             JSONParseError: If parsing fails after all attempts.
         """
         temp = self.config.temperature if temperature is None else temperature
-        last_exc: Optional[Exception] = None
+        last_exc: Exception | None = None
         for attempt in range(parse_retries + 1):
-            response = self.chat(
-                prompt, system=system, temperature=temp, max_tokens=max_tokens
-            )
+            response = self.chat(prompt, system=system, temperature=temp, max_tokens=max_tokens)
             try:
                 return extract_json(response.text)
             except JSONParseError as exc:
@@ -318,9 +316,7 @@ class LMStudioClient:
         raise JSONParseError(f"JSON 파싱이 반복 실패했습니다: {last_exc}")
 
     # -- helpers ------------------------------------------------------------
-    def _check_context(
-        self, prompt: str, system: Optional[str], max_tokens: int
-    ) -> None:
+    def _check_context(self, prompt: str, system: str | None, max_tokens: int) -> None:
         """Warn/raise when the prompt is likely to overflow the context window."""
         prompt_tokens = estimate_tokens(prompt) + estimate_tokens(system or "")
         budget = self.config.context_length - max_tokens
@@ -351,7 +347,7 @@ class LMStudioClient:
 
     def _backoff(self, attempt: int) -> None:
         """Sleep with exponential backoff: base**attempt seconds."""
-        delay = self.backoff_base ** attempt
+        delay = self.backoff_base**attempt
         self._log("debug", f"{delay:.0f}s 대기 후 재시도")
         self._sleep(delay)
 
